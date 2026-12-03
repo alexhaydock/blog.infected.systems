@@ -24,7 +24,7 @@ Though it hints at more of a store-and-decrypt attack rather than immediately av
 
 > Adversaries are already collecting encrypted information to decrypt once the capabilities become available.
 
-But since this advice is a bit of a shift from what the NSA has previously recommended -- and thinking about how slow standards like FIPS are to update to newer algorithms -- this feels quite out of character. As Filippo Valsorda notes:
+But since this advice is a bit of a shift from what the NSA has previously recommended -- and thinking about how slow standards like FIPS are to update to newer algorithms -- this feels quite out of character. As Filippo Valsorda [notes](https://words.filippo.io/nsa-advisory/):
 
 > The NSA wants you to move to PQC _in such a rush_ that it’s saying explicitly, against all its previous recommendations, that you can use the X25519MLKEM768 hybrid key exchange since it’s the most widely available solution.
 
