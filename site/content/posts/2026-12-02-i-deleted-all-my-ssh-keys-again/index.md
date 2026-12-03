@@ -34,9 +34,18 @@ So it seems like this is an advisory it would be wise to take seriously.
 
 Unfortunately all of the keys I minted using my hardware enclaves as part of the previous post are not PQC-ready. Yubico [currently have YubiKeys with PQC in private beta](https://www.yubico.com/pqc-beta-program/) but I don't think they're going to be generally available until next year.
 
+Recent versions of OpenSSH support post-quantum crypto for key exchange using traditional on-disk keys for now though.
+
 I guess it's time to cycle all my keys again.
 
-Note that following along with this **requires at least OpenSSH 10.4**. I like to use up-to-date Alpine and Fedora systems but you may struggle on slower moving distributions. I need to work out what to do about my FreeBSD/Debian hosts.
+## A note on OpenSSH versioning
+Note that following along with this **requires at least OpenSSH 10.6**. I've tested this on Alpine Edge and Fedora 45, but you may struggle on slower moving distributions. I need to work out what to do about my FreeBSD, macOS and Debian hosts.
+
+OpenSSH technically added experimental support for post-quantum `ML-DSA-44` keys in 10.4 under the name `ssh-mldsa44-ed25519@openssh.com`, and some guides online still reference this name.
+
+The name was standardised as `ssh-mldsa44-ed25519` (no suffix) in 10.6, but OpenSSH seems to treat these as two separate algorithms so, for example, a macOS 27 client running 10.5 which is only aware of `ssh-mldsa44-ed25519@openssh.com` cannot auth to a Fedora 45 server running 10.6 which is only aware of `ssh-mldsa44-ed25519`.
+
+I don't think there's any solution to this beyond waiting for your distro to upgrade to 10.6, or installing OpenSSH 10.6+ manually.
 
 ### Client: Generate and enable PQC key
 We can generate a key which layers the existing classical `ed25519` protection with post-quantum resistant `ML-DSA-44`.
@@ -47,12 +56,11 @@ ssh-keygen -t mldsa44-ed25519 -f ~/.ssh/id_mldsa44-ed25519
 
 After this, we are left with a public key in a `id_mldsa44-ed25519.pub` file in the location we specified with `-f`. We can use this with `ssh-key-add` or add it directly to `authorized_keys` on a destination host.
 
-In the future, I'm sure PQC keys will "just work" with OpenSSH but for now I had to be quite explicit about wanting to use the key, adding this to my `~/.ssh/config`:
+In the future, I'm sure PQC keys will "just work" with OpenSSH but for now I had to be quite explicit about wanting to use the key, and about allowing the server to use PQC also, adding these lines to my `~/.ssh/config`:
 ```text
 Host blog.infected.systems
     IdentityFile ~/.ssh/id_mldsa44-ed25519
-    HostKeyAlgorithms +ssh-mldsa44-ed25519
-    PubkeyAcceptedAlgorithms +ssh-mldsa44-ed25519
+    PubkeyAcceptedAlgorithms ^ssh-mldsa44-ed25519
 ```
 
 ### Server: Generate PQC key
@@ -71,20 +79,20 @@ ssh-keygen -t mldsa44-ed25519 -f /etc/ssh/ssh_host_mldsa44_ed25519_key -N ""
 The `-N` above stands for **N**ew Passphrase and is blank since we want to generate a key for unattended server authentication.
 
 ### Server: Enable PQC keys
-We still need to tell the OpenSSH server to use the PQC host key we just generated:
+We still need to tell the OpenSSH server to use the PQC host key we just generated. Create an SSH server drop-in config with:
 ```sh
 nano /etc/ssh/sshd_config.d/00-pqc.conf
 ```
 
-We can now enable `ML-DSA-44` as an offered algorithm in `HostKeyAlgorithms`, and specify that we accept `ML-DSA-44` public keys: 
+In this file, we can now enable `ML-DSA-44` as an offered algorithm in `HostKeyAlgorithms`, and specify that we accept `ML-DSA-44` public keys: 
 ```text
 HostKeyAlgorithms ^ssh-mldsa44-ed25519
 PubkeyAcceptedAlgorithms ^ssh-mldsa44-ed25519
 ```
 
-Note that the `^` in front of the algorithm name means we're just _adding_ the algorithm to the front of the existing list of accepted algorithms rather than overriding the list.
+Note that the `^` in front of the algorithm name means we're just _adding_ the algorithm to the front of the default list of accepted algorithms rather than overriding the list.
 
-Note that the `00-` prefix on the drop-in file is also deliberate. On Fedora/Red Hat systems we want to ensure this file is read before `40-redhat-crypto-policies.conf`.
+Also note that the `00-` prefix on the drop-in file is also deliberate. On Fedora/Red Hat systems we want to ensure this file is read before `40-redhat-crypto-policies.conf`.
 
 After a restart of the SSH daemon on the server, we ought to be able to connect with the PQC key:
 ```text
@@ -107,7 +115,7 @@ Because of the intensity of the wording in the advisory above, it's probably a g
 
 Before doing this obviously make sure that you're happy that **all** of your client devices are capable of PQC-based key auth.
 
-To do this, we can create the same `00-pqc.conf` file but be a bit more restrictive with the options we choose. Note the lack of `^`, and the `HostKey` option used here is not a wildcard, so OpenSSH will load _only_ the PQC key:
+To do this, we can create the same `00-pqc.conf` file but be a bit more restrictive with the options we choose. Note the lack of `^` before the algorithm names, and the new `HostKey` option which uses a specific path on disk meaning OpenSSH will load _only_ the PQC key (overrides the default `HostKey` option, which uses a wildcard to pick up any keys on disk):
 ```text
 HostKey /etc/ssh/ssh_host_mldsa44_ed25519_key
 HostKeyAlgorithms ssh-mldsa44-ed25519

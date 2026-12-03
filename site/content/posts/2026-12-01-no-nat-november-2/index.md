@@ -92,7 +92,7 @@ So I have no idea if this'll ever get fixed. It's been an issue for at least the
 I'm glad I got my wish from the previous post and more systems are shipping well-supported native CLAT experiences.
 
 But using a CLAT depends on a NAT64 gateway somewhere translating the IPv6 traffic back to IPv4 for the services which still only offer IPv4 coverage. And this means either:
-* Using a [public NAT64 gateway](https://nat64.xyz/) -- where the caveats apply with ref to sending your traffic via untrusted third-parties.
+* Using a [public NAT64 gateway](https://nat64.xyz/) -- where the usual caveats apply with ref to sending your traffic via untrusted third-parties.
 * Hosting your own NAT64 gateway -- which can be a fair bit of work but there are guides available such as [mine for OpenBSD](/posts/2024-12-07-building-an-ipv6-focused-openbsd-home-router) and [apalrd's for OPNsense](https://www.youtube.com/watch?v=WZSdpY_VgyY).
 * Your ISP hosting one for you -- although I think this is quite rare.
 
