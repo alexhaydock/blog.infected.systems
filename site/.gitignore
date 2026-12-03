@@ -1,7 +1,8 @@
 # Generated files by hugo
 /public/
-/public_local/
+/public_backup/
 /public_emf/
+/public_local/
 /resources/_gen/
 /assets/jsconfig.json
 hugo_stats.json
