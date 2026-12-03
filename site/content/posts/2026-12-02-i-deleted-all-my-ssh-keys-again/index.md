@@ -124,3 +124,8 @@ HostKey /etc/ssh/ssh_host_mldsa44_ed25519_key
 ```
 
 Hopefully this helps some folk. I put this post together fairly quickly so if anyone has suggestions or recommendations please do let me know!
+
+### Addendum
+I like to add the host keys for SSH servers into DNS as `SSHFP` records. This helps protect against MITM style attacks since SSH uses a trust-on-first-use model for host keys and I switch between a lot of client devices so there's a lot of "first use". Unfortunately it doesn't seem like SSHFP records are supported yet for `ML-DSA-44` host keys.
+
+I also have Caddy in front of this blog handling TLS termination. It does [fully support PQC](https://www.ssllabs.com/ssltest/analyze.html?d=blog.infected.systems&latest) and if your browser is up-to-date you probably are reading this page using `X25519MLKEM768`. But because of limitations in upstream Go crypto libraries, it doesn't seem possible yet to force Caddy into using _only_ PQC. Going PQC-only should be possible in nginx though [based on some of the notes in this guide](https://docs.f5.com/app-delivery/google/quickstart/pqc/).
