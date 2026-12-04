@@ -7,7 +7,7 @@ tags = ['security']
 +++
 
 {{< box important >}}
-Due to recent disclosures regarding the security of classic (not post-quantum) keys, you may wish to read [this follow-up post](/posts/2026-12-02-i-deleted-all-my-ssh-keys-again/) before following any of the instructions below.
+**Update (Dec 2026):** Due to recent disclosures regarding the security of classic (not post-quantum) keys, you may wish to read [this follow-up post](/posts/2026-12-02-i-deleted-all-my-ssh-keys-again/) before following any of the instructions below.
 {{< /box >}}
 
 I've been using `ed25519-sk` keys with YubiKeys since practically the moment they were available. But because of some specific use-cases (and because, frankly, YubiKeys are expensive) I've had a few traditional on-disk keys hanging around for a while just waiting for me to finally decide to get rid of them.
