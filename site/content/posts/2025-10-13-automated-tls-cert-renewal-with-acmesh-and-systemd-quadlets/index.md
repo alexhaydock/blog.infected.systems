@@ -87,7 +87,7 @@ podman run --rm it \
   --net host \
   -v "/etc/acme.sh:/acme.sh:Z" \
   --env PDNS_Url="https://beta.servfail.network/" \
-  --env PDNS_ServerId="ns1.fops.at." \
+  --env PDNS_ServerId="poltergeist.ns.servfail.ax." \
   --env PDNS_Token="yourSERVFAILtokenGOEShere" \
   --env PDNS_Ttl="60" \
   docker.io/neilpang/acme.sh:latest \
