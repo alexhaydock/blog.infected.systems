@@ -6,8 +6,11 @@ summary = "Using DNS-based ACME challenges to auto-renew certs in my homelab wit
 tags = ['podman', 'systemd', 'linux']
 +++
 
-Recently I've been switching my authoritative DNS provider over to [SERVFAIL](https://servfail.network/) -- a project that was first announced at 38c3 in a talk titled ["we made a globally distributed DNS network for shits and giggles"](https://www.youtube.com/watch?v=ZVkZ21tQXNY).
+{{< box important >}}
+**Update (Dec 2026):** This post has configured acme.sh to request P-384 certificates since first publication. This means you should not need to update your config to account for the co-ordinated [March 2027 deprecation of P-256 keys](https://blog.google/security/keeping-https-connections-safe-in-chrome/).
+{{< /box >}}
 
+Recently I've been switching my authoritative DNS provider over to [SERVFAIL](https://servfail.network/) -- a project that was first announced at 38c3 in a talk titled ["we made a globally distributed DNS network for shits and giggles"](https://www.youtube.com/watch?v=ZVkZ21tQXNY).
 
 After making the switch, I had to rework a bunch of my homelab services to allow them to continue renewing their certs via DNS-based ACME challenges. This post details how I'm using [acme.sh](https://github.com/acmesh-official/acme.sh) to automate cert renewals for a lot of my services.
 
