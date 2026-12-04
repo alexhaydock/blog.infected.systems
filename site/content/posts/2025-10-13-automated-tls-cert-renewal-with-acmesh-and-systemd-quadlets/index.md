@@ -7,7 +7,7 @@ tags = ['podman', 'systemd', 'linux']
 +++
 
 {{< box important >}}
-**Update (Dec 2026):** This post has configured acme.sh to request P-384 certificates since first publication. This means you should not need to update your config to account for the co-ordinated [March 2027 deprecation of P-256 keys](https://blog.google/security/keeping-https-connections-safe-in-chrome/).
+**Update (Dec 2026):** This post configured `acme.sh` to request P-384 certificates since it was first published. This means you _shouldn't_ need to update your config to account for P-256-related disclosures in Dec 2026 or the [Mar 2027 deprecation of P-256 keys](https://blog.google/security/keeping-https-connections-safe-in-chrome/).
 {{< /box >}}
 
 Recently I've been switching my authoritative DNS provider over to [SERVFAIL](https://servfail.network/) -- a project that was first announced at 38c3 in a talk titled ["we made a globally distributed DNS network for shits and giggles"](https://www.youtube.com/watch?v=ZVkZ21tQXNY).
@@ -62,7 +62,7 @@ mkdir -p "/etc/acme.sh"
 ```
 
 ```sh
-podman run --rm it \
+podman run --rm -it \
   --net host 
   -v "/etc/acme.sh:/acme.sh:Z" \
   docker.io/neilpang/acme.sh:latest \
@@ -74,7 +74,7 @@ Note that `--net host` isn't strictly needed in these examples, but I've found t
 
 ### Register a LetsEncrypt account
 ```sh
-podman run --rm it \
+podman run --rm -it \
   --net host \
   -v "/etc/acme.sh:/acme.sh:Z" \
   docker.io/neilpang/acme.sh:latest \
@@ -86,7 +86,7 @@ podman run --rm it \
 ### Issue a certificate
 After registering our account with LetsEncrypt, we can pass our PowerDNS variables for SERVFAIL into the container to issue our first certificate:
 ```sh
-podman run --rm it \
+podman run --rm -it \
   --net host \
   -v "/etc/acme.sh:/acme.sh:Z" \
   --env PDNS_Url="https://beta.servfail.network/" \
@@ -107,7 +107,7 @@ After running the command above, you should be aware that your PowerDNS API key 
 ### Manually renew a certificate
 After running the command above to issue a certificate, `acme.sh` will now keep track of which certs have been issued to our account and will renew all of them (if needed) when this one-shot command is run:
 ```sh
-podman run --rm it \
+podman run --rm -it \
   --net host \
   -v "/etc/acme.sh:/acme.sh:Z" \
   docker.io/neilpang/acme.sh:latest \
