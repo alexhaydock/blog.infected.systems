@@ -47,7 +47,7 @@ The name was standardised as `ssh-mldsa44-ed25519` (no suffix) in 10.6, but Open
 
 I don't think there's any solution to this beyond waiting for your distro to upgrade to 10.6, or installing OpenSSH 10.6+ manually.
 
-### Client: Generate and enable PQC key
+## Client: Generate and enable PQC key
 We can generate a key which layers the existing classical `ed25519` protection with post-quantum resistant `ML-DSA-44`.
 
 ```sh
@@ -63,7 +63,7 @@ Host blog.infected.systems
     PubkeyAcceptedAlgorithms ^ssh-mldsa44-ed25519
 ```
 
-### Server: Generate PQC key
+## Server: Generate PQC key
 Generating a PQC client key doesn't automatically mean it can be used when connecting to our server, as OpenSSH still does not automatically generate `mldsa44-ed25519` host keys yet.
 
 When trying to SSH into a stock Fedora 45 host, I get:
@@ -78,7 +78,7 @@ ssh-keygen -t mldsa44-ed25519 -f /etc/ssh/ssh_host_mldsa44_ed25519_key -N ""
 
 The `-N` above stands for **N**ew Passphrase and is blank since we want to generate a key for unattended server authentication.
 
-### Server: Enable PQC keys
+## Server: Enable PQC keys
 We still need to tell the OpenSSH server to use the PQC host key we just generated. Create an SSH server drop-in config with:
 ```sh
 nano /etc/ssh/sshd_config.d/00-pqc.conf
@@ -110,7 +110,7 @@ If our changes have worked, this should show `ssh-mldsa44-ed25519` at the start 
 
 This server will now accept authentication using PQC, but will still work as before for any classic keys we were already using.
 
-### Server: Restrict to only PQC keys
+## Server: Restrict to only PQC keys
 Because of the intensity of the wording in the advisory above, it's probably a good idea to restrict the server to **only** use PQC.
 
 Before doing this obviously make sure that you're happy that **all** of your client devices are capable of PQC-based key auth.
@@ -133,7 +133,7 @@ HostKey /etc/ssh/ssh_host_mldsa44_ed25519_key
 
 Hopefully this helps some folk. I put this post together fairly quickly so if anyone has suggestions or recommendations please do let me know!
 
-### Addendum
+## Addendum
 I like to add the host keys for SSH servers into DNS as `SSHFP` records. This helps protect against MITM style attacks since SSH uses a trust-on-first-use model for host keys and I switch between a lot of client devices so there's a lot of "first use". Unfortunately it doesn't seem like SSHFP records are supported yet for `ML-DSA-44` host keys.
 
 I also have Caddy in front of this blog handling TLS termination. It does [fully support PQC](https://www.ssllabs.com/ssltest/analyze.html?d=blog.infected.systems&latest) and if your browser is up-to-date you probably are reading this page using `X25519MLKEM768`. But because of limitations in upstream Go crypto libraries, it doesn't seem possible yet to force Caddy into using _only_ PQC. Going PQC-only should be possible in nginx though [based on some of the notes in this guide](https://docs.f5.com/app-delivery/google/quickstart/pqc/).
